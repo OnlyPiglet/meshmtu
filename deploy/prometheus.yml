@@ -1,0 +1,34 @@
+# Example Prometheus configuration for MeshMTU
+
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+scrape_configs:
+  - job_name: 'meshmtu'
+    static_configs:
+      - targets: ['localhost:9100']
+        labels:
+          service: 'mtu-monitor'
+          environment: 'production'
+    
+    # Optional: Relabel to add more context
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'mtu-exporter'
+
+  # If you have multiple MeshMTU instances
+  - job_name: 'meshmtu-distributed'
+    static_configs:
+      - targets:
+        - 'node1.example.com:9100'
+        - 'node2.example.com:9100'
+        - 'node3.example.com:9100'
+        labels:
+          service: 'mtu-monitor-mesh'
+
+# Example alerting rules
+rule_files:
+  - 'meshmtu_alerts.yml'
+

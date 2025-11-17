@@ -1,0 +1,28 @@
+# MeshMTU Configuration File
+
+# HTTP server listen address
+listen: :9100
+
+# How often to probe targets
+probe_interval: 30s
+
+# Probe method: icmp, udp, or auto
+# icmp: Uses ICMP Echo with DF flag (requires root/CAP_NET_RAW)
+# udp: Uses UDP packets (may be blocked by firewalls)
+# auto: Tries ICMP first, falls back to UDP
+probe_method: icmp
+
+# Timeout for each probe attempt
+probe_timeout: 5s
+
+# Target hosts to probe
+targets:
+  - host: www.baidu.com
+    name: node1
+  
+  - host: www.bing.com
+    name: node2
+  
+  - host: www.hao123.com
+    name: gateway
+

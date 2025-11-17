@@ -1,0 +1,52 @@
+# Example Prometheus alerting rules for MeshMTU
+
+groups:
+  - name: meshmtu
+    interval: 30s
+    rules:
+      # Alert when a target is unreachable
+      - alert: MTUProbeDown
+        expr: network_mtu_probe_success == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MTU probe failed for {{ $labels.target_name }}"
+          description: "MTU probe to {{ $labels.target }} ({{ $labels.target_name }}) has been failing for more than 5 minutes."
+
+      # Alert when MTU drops significantly
+      - alert: MTUDropped
+        expr: |
+          (network_mtu < 1400) and (network_mtu > 0)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low MTU detected for {{ $labels.target_name }}"
+          description: "MTU to {{ $labels.target }} ({{ $labels.target_name }}) is {{ $value }} bytes, which is lower than expected (< 1400)."
+
+      # Alert when probe duration is high
+      - alert: MTUProbeHighLatency
+        expr: network_mtu_probe_duration_ms > 1000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High MTU probe latency for {{ $labels.target_name }}"
+          description: "MTU probe to {{ $labels.target }} ({{ $labels.target_name }}) is taking {{ $value }}ms, which is unusually high."
+
+      # Alert when probe success rate drops
+      - alert: MTUProbeHighFailureRate
+        expr: |
+          (
+            rate(network_mtu_probe_total{result="failure"}[5m])
+            /
+            rate(network_mtu_probe_total[5m])
+          ) > 0.2
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High MTU probe failure rate for {{ $labels.target_name }}"
+          description: "More than 20% of MTU probes to {{ $labels.target }} ({{ $labels.target_name }}) are failing."
+
